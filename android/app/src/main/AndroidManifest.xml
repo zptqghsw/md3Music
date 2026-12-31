@@ -44,11 +44,12 @@
         android:requestLegacyExternalStorage="true"
         android:enableOnBackInvokedCallback="true"
         android:networkSecurityConfig="@xml/network_security_config">
-        <!-- MD3Music fork: 原子随身听（vivomusicmix）合作应用认证 meta-data（照抄酷我 12.0.8.0）。
-             原子可能据此识别合作控制器（c0 路径）。token 为酷我的，若与包名绑定则无效。 -->
+        <!-- MD3Music fork (Carlink/Flyme Auto 2 诊断：临时停用照抄酷我的 vivo 合作 meta-data，
+             避免 vivo 智能车载/Carlink 按合作控制器路径校验 token 失败)。
         <meta-data android:name="support_vivo_musicwidgetmix_value" android:value="1001" />
         <meta-data android:name="support_vivo_musicwidgetmix_token" android:value="81ed19dacbe2c11fa52a129e3815037c62abc5aee1d5a39f9240c35a09e07eb2" />
         <meta-data android:name="support_vivo_musicwidgetmix_logo_color" android:value="\#00FFFF\#FFFFFF" />
+        -->
         <!-- ColorOS 17（OPlus）锁屏岛歌词：部分 ColorOS 会在媒体会话进入 OPlus
              media-history / blacklist 管线前按包过滤播放器，声明此 meta-data
              表明本应用按 media-history 兼容模式运行（协议 §10；不安装 Bridge
@@ -58,6 +59,8 @@
             android:name=".MainActivity"
             android:exported="true"
             android:launchMode="singleTask"
+            android:resizeableActivity="true"
+            android:screenOrientation="unspecified"
             android:theme="@style/LaunchTheme"
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
             android:hardwareAccelerated="true"
@@ -84,6 +87,12 @@
                 <data android:mimeType="application/ogg" />
                 <data android:mimeType="application/x-ogg" />
                 <data android:mimeType="application/opus" />
+            </intent-filter>
+            <!-- 标准音乐应用分类声明（不带 CATEGORY_LAUNCHER，避免与 activity-alias 重复图标），
+                 便于车机互联框架按标准 intent 识别音乐播放器。 -->
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.APP_MUSIC" />
             </intent-filter>
         </activity>
         <!-- launcher alias 共用 MainActivity，运行时始终只启用一个，供用户切换桌面图标。 -->
@@ -189,13 +198,12 @@
                      解析不到本服务，列表树整体拿不到内容。 -->
                 <action android:name="android.media.browse.MediaBrowserService" />
             </intent-filter>
-            <!-- MD3Music fork v19：c0 + 全剥 bitmap + http:/480 URI（完全复刻 kgka
-                 c0+无bitmap+http 的已验证配置）。v18 c0+单bitmap+httpURI 封面仍 1x1
-                 （bitmap 存在则原子强制走坏 bitmap 路径）。无 bitmap 时原子走自己的
-                 Glide 下载（kgka 实测正常，不写 covers/ 直接显示）。 -->
+            <!-- MD3Music fork (Carlink/Flyme Auto 2 诊断：临时停用 vivo 专属合作服务 action，
+                 验证回归标准 MediaSessionService/MediaBrowserService 后的 Carlink 表现)。
             <intent-filter>
                 <action android:name="com.vivo.musicwidgetmix.support.service" />
             </intent-filter>
+            -->
         </service>
         <service
             android:name=".FloatingLyricService"

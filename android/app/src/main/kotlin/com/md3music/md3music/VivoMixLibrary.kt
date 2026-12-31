@@ -30,6 +30,9 @@ object VivoMixLibrary {
     const val SOURCE_FAVORITE = "fav"
     const val SOURCE_LOCAL = "local"
 
+    /** 标准 Media3 / MediaBrowser 根节点 ID（与 MediaUtils.defaultBrowserRoot 一致）。 */
+    const val PARENT_DEFAULT_ROOT = "androidx.media3.session.MediaLibraryService"
+
     /** 三个列表父节点（vivo 约定，不可改）。 */
     const val PARENT_CURRENT = "vivomusicmix_current_list"
     const val PARENT_FAVORITE = "vivomusicmix_favorite_list"
@@ -87,7 +90,7 @@ object VivoMixLibrary {
     fun replace(currentItems: List<Item>, favoriteItems: List<Item>, localItems: List<Item>) {
         snapshot = Snapshot(currentItems, favoriteItems, localItems)
         val notifier = childrenChangedNotifier ?: return
-        for (parent in listOf(PARENT_CURRENT, PARENT_FAVORITE, PARENT_LOCAL)) {
+        for (parent in listOf(PARENT_DEFAULT_ROOT, PARENT_CURRENT, PARENT_FAVORITE, PARENT_LOCAL)) {
             try {
                 notifier(parent)
             } catch (_: Exception) {
@@ -111,6 +114,7 @@ object VivoMixLibrary {
 
     private fun listOf(parentId: String?): List<Item>? =
         when (parentId) {
+            PARENT_DEFAULT_ROOT,
             PARENT_CURRENT -> snapshot.current
             PARENT_FAVORITE -> snapshot.favorites
             PARENT_LOCAL -> snapshot.local

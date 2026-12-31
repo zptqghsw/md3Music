@@ -4196,10 +4196,13 @@ public class MediaSessionCompat {
       mMetadata = metadata;
       MediaMetadata fwkMetadata =
           metadata == null ? null : (MediaMetadata) metadata.getMediaMetadata();
-      boolean isVivoFamily =
-          "vivo".equalsIgnoreCase(Build.MANUFACTURER)
-              || "vivo".equalsIgnoreCase(Build.BRAND)
-              || "iqoo".equalsIgnoreCase(Build.BRAND);
+      // Carlink/Flyme Auto 2 诊断：临时禁用 vivo 专属改写，走标准直通路径
+      // （保留完整封面 Bitmap，不再强写 support_event=4095、全剥位图或停用顶层歌词键）。
+      // 原判断：
+      // "vivo".equalsIgnoreCase(Build.MANUFACTURER)
+      //     || "vivo".equalsIgnoreCase(Build.BRAND)
+      //     || "iqoo".equalsIgnoreCase(Build.BRAND);
+      boolean isVivoFamily = false;
       // MD3Music fork：vivo 原子随身听改写不得影响其他系统。非 vivo 设备恢复
       // 63a5154f 的标准直通路径，由 SystemUI 直接读取原始 DISPLAY_ICON/ALBUM_ART。
       if (!isVivoFamily) {

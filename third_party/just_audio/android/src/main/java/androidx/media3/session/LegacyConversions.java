@@ -121,9 +121,14 @@ import java.util.concurrent.TimeoutException;
   static final long VMM_SUPPORT_EVENT_VALUE = 4095L;
 
   private static boolean isVivoFamily() {
-    return "vivo".equalsIgnoreCase(Build.MANUFACTURER)
-        || "vivo".equalsIgnoreCase(Build.BRAND)
-        || "iqoo".equalsIgnoreCase(Build.BRAND);
+    // Carlink/Flyme Auto 2 诊断：临时停用 vivo 专属元数据注入
+    // （support_event=4095、LOOP_MODE、title|artist MEDIA_ID、额外 ART_URI），
+    // 回归标准 Android MediaMetadataCompat 转换路径。
+    // 原逻辑：
+    // return "vivo".equalsIgnoreCase(Build.MANUFACTURER)
+    //     || "vivo".equalsIgnoreCase(Build.BRAND)
+    //     || "iqoo".equalsIgnoreCase(Build.BRAND);
+    return false;
   }
 
   // Stub BrowserRoot for accepting any connection here.

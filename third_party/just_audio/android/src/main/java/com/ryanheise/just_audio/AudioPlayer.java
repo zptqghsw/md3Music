@@ -1618,7 +1618,7 @@ public class AudioPlayer implements MethodCallHandler, Player.Listener, Metadata
                     MediaSession.ConnectionResult.AcceptedResultBuilder builder =
                             new MediaSession.ConnectionResult.AcceptedResultBuilder(session);
                     androidx.media3.session.SessionCommands.Builder cmdBuilder =
-                            new androidx.media3.session.SessionCommands.Builder();
+                            MediaSession.ConnectionResult.DEFAULT_SESSION_COMMANDS.buildUpon();
                     cmdBuilder.add(CMD_TOGGLE_DESKTOP_LYRIC);
                     cmdBuilder.add(CMD_TOGGLE_FAVORITE);
                     cmdBuilder.add(CMD_TOGGLE_TRANSLATION);
@@ -2053,18 +2053,21 @@ public class AudioPlayer implements MethodCallHandler, Player.Listener, Metadata
     private static final boolean SHADOW_SESSION_MODE = isShadowSessionBrand();
 
     private static boolean isShadowSessionBrand() {
-        try {
-            final String manufacturer = android.os.Build.MANUFACTURER;
-            final String brand = android.os.Build.BRAND;
-            if (manufacturer != null
-                    && manufacturer.toLowerCase(java.util.Locale.US).contains("vivo")) {
-                return true;
-            }
-            if (brand != null) {
-                final String lb = brand.toLowerCase(java.util.Locale.US);
-                if (lb.contains("vivo") || lb.contains("iqoo")) return true;
-            }
-        } catch (Exception ignore) {}
+        // Carlink/Flyme Auto 2 诊断：临时关闭 shadow 会话保活与 md3-vivo-bootstrap 待机会话，
+        // 保持系统媒体会话栈内只有一个标准活跃会话，避免 Carlink 绑定到旧/待机会话。
+        // 原逻辑保留如下，排查完 Carlink 后可按需恢复。
+        // try {
+        //     final String manufacturer = android.os.Build.MANUFACTURER;
+        //     final String brand = android.os.Build.BRAND;
+        //     if (manufacturer != null
+        //             && manufacturer.toLowerCase(java.util.Locale.US).contains("vivo")) {
+        //         return true;
+        //     }
+        //     if (brand != null) {
+        //         final String lb = brand.toLowerCase(java.util.Locale.US);
+        //         if (lb.contains("vivo") || lb.contains("iqoo")) return true;
+        //     }
+        // } catch (Exception ignore) {}
         return false;
     }
 
