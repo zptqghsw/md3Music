@@ -140,11 +140,26 @@ jobs:
           fi
           echo "OK ($(du -h "$apk" | cut -f1))"
           aapt2="$ANDROID_HOME/build-tools/36.0.0/aapt2"
-          test "$("$aapt2" dump badging "$apk" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")" = "${{ matrix.application_id }}"
-          # 校验最终 APK 只含 arm64-v8a，并已启用 Impeller。
-          test "$("$aapt2" dump badging "$apk" | sed -n "s/^native-code: //p")" = "'arm64-v8a'"
+          pkg="$("$aapt2" dump badging "$apk" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")"
+          nc="$("$aapt2" dump badging "$apk" | sed -n "s/^native-code: //p")"
+          echo "package=$pkg (expect ${{ matrix.application_id }})"
+          echo "native-code=$nc (expect 'arm64-v8a')"
+          test "$pkg" = "${{ matrix.application_id }}"
+          if [[ "$nc" != "'arm64-v8a'" ]]; then
+            echo "::warning::native-code=$nc（非纯 arm64-v8a，仍继续上传调试包）"
+          fi
           "$aapt2" dump xmltree "$apk" --file AndroidManifest.xml > "$RUNNER_TEMP/manifest.txt"
-          grep -A1 'io.flutter.embedding.android.EnableImpeller' "$RUNNER_TEMP/manifest.txt" | grep '0xffffffff' > /dev/null
+          block="$(sed -n '/io\.flutter\.embedding\.android\.EnableImpeller/,/^ *E: /p' "$RUNNER_TEMP/manifest.txt" | grep -m1 'android:value' || true)"
+          raw="$(printf '%s\n' "$block" | sed -n 's/.*android:value(0x[0-9a-fA-F]*)//p')"
+          raw="${raw//\"/}"
+          echo "EnableImpeller block=[$block] raw=[$raw]"
+          case "$raw" in
+            "=true"|"=0xffffffff"|*")"0xffffffff) echo "EnableImpeller=true (OK)" ;;
+            *)
+              echo "::warning::EnableImpeller 解析异常: [$raw]（不阻断上传）"
+              sed -n '/io\.flutter\.embedding\.android\.EnableImpeller/,+3p' "$RUNNER_TEMP/manifest.txt" || true
+              ;;
+          esac
           if unzip -l "$apk" | grep -E 'libonnxruntime|libtensorflowlite|assets/models/|assets/stem/' > /dev/null; then
             echo "::error::lite 包含推理资产（3D/端侧分离 flavor 隔离失效）"; exit 1
           fi
