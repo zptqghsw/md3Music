@@ -3,6 +3,9 @@ name: Debug Build & Test
 # 手动触发：构建 debug APK 用于无线 ADB 测试
 # debug APK 保留调试符号 + 可抓取 logcat 日志
 on:
+  push:
+    branches:
+      - fix/carlink-flyme-auto2
   workflow_dispatch:
     inputs:
       build_type:
@@ -96,7 +99,7 @@ jobs:
           if [[ "${{ inputs.build_type }}" == "release" ]]; then
             obfuscate_args='--obfuscate --split-debug-info=build/symbols/${{ matrix.package }}'
           fi
-          flutter build apk --${{ inputs.build_type }} --flavor lite --split-per-abi \
+          flutter build apk --${{ inputs.build_type || 'debug' }} --flavor lite --split-per-abi \
             --target-platform android-arm64 \
             --android-project-arg=md3ApplicationId=${{ matrix.application_id }} \
             $obfuscate_args
@@ -116,9 +119,9 @@ jobs:
           else
             flavor_cn="精简版"
           fi
-          src="$apk_dir/app-arm64-v8a-lite-${{ inputs.build_type }}.apk"
+          src="$apk_dir/app-arm64-v8a-lite-${{ inputs.build_type || 'debug' }}.apk"
           if [[ ! -f "$src" ]]; then echo "::error::未找到构建产物 $src"; exit 1; fi
-          dst="$apk_dir/MD3音乐-${ver}-${flavor_cn}-64位-${{ inputs.build_type }}.apk"
+          dst="$apk_dir/MD3音乐-${ver}-${flavor_cn}-64位-${{ inputs.build_type || 'debug' }}.apk"
           mv "$src" "$dst"
           {
             echo "APK_FILE=$(basename "$dst")"
@@ -148,7 +151,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: MD3音乐-${{ env.FLAVOR_CN }}-${{ inputs.build_type }}
+          name: MD3音乐-${{ env.FLAVOR_CN }}-${{ inputs.build_type || 'debug' }}
           path: build/app/outputs/flutter-apk/${{ env.APK_FILE }}
           if-no-files-found: error
           retention-days: 7
